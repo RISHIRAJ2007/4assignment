@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Quiz Game — Fixed</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f9;
+            margin: 0;
+        }
+        #quiz-container {
+            background-color: #fff;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+            width: 420px;
+            text-align: center;
+        }
+        .option-btn {
+            display: block;
+            width: 100%;
+            margin: 8px 0;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 6px;
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .option-btn:hover { filter: brightness(0.95); }
+        .disabled { opacity: 0.6; cursor: default; }
+        #score {
+            margin-top: 12px;
+            font-weight: bold;
+        }
+        #feedback { margin-top: 8px; min-height: 20px; }
+        #controls { margin-top: 12px; }
+        #restart { background-color: #2196F3; }
+        #restart:hover { filter: brightness(0.95); }
+        small { color: #666; }
+    </style>
+</head>
+<body>
+    <div id="quiz-container">
+        <h3 id="progress">Question 1 / 1</h3>
+        <h2 id="question">Question will appear here</h2>
+        <div id="options">
+            <!-- Options will be generated here -->
+        </div>
+        <div id="feedback"></div>
+        <div id="score"></div>
+        <div id="controls"></div>
+        <small>Tip: your score updates as you answer. Final score appears when quiz ends.</small>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "What is the capital of France?",
+                options: ["Berlin", "Madrid", "Paris", "Rome"],
+                answer: "Paris"
+            },
+            {
+                question: "Which language runs in a browser?",
+                options: ["Java", "C", "Python", "JavaScript"],
+                answer: "JavaScript"
+            },
+            {
+                question: "What does HTML stand for?",
+                options: [
+                    "Hyper Text Markup Language",
+                    "Hot Mail",
+                    "How to Make Lasagna",
+                    "High Text Machine Language"
+                ],
+                answer: "Hyper Text Markup Language"
+            },
+            {
+                question: "What does CSS control in web development?",
+                options: ["Database", "Styling & Layout", "Server Logic", "Browser Engine"],
+                answer: "Styling & Layout"
+            },
+            {
+                question: "Which tag is used to include JavaScript inside HTML?",
+                options: ["<style>", "<js>", "<script>", "<javascript>"],
+                answer: "<script>"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const scoreEl = document.getElementById('score');
+        const progressEl = document.getElementById('progress');
+        const feedbackEl = document.getElementById('feedback');
+        const controlsEl = document.getElementById('controls');
+
+        function updateScoreDisplay() {
+            // show the current number of correct answers out of total questions
+            scoreEl.innerText = `Score: ${score} / ${quizData.length}`;
+        }
+
+        function loadQuestion() {
+            optionsEl.innerHTML = '';
+            feedbackEl.innerText = '';
+            controlsEl.innerHTML = '';
+
+            if (currentQuestion < quizData.length) {
+                const q = quizData[currentQuestion];
+                progressEl.innerText = `Question ${currentQuestion + 1} / ${quizData.length}`;
+                questionEl.innerText = q.question;
+
+                q.options.forEach(option => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.innerText = option;
+                    btn.onclick = () => handleAnswer(btn, option);
+                    optionsEl.appendChild(btn);
+                });
+
+                updateScoreDisplay();
+            } else {
+                // quiz finished
+                progressEl.innerText = 'Quiz Finished!';
+                questionEl.innerText = `You answered ${score} out of ${quizData.length} correctly.`;
+                optionsEl.innerHTML = '';
+                feedbackEl.innerText = '';
+                updateScoreDisplay();
+
+                const restart = document.createElement('button');
+                restart.id = 'restart';
+                restart.className = 'option-btn';
+                restart.innerText = 'Restart Quiz';
+                restart.onclick = () => restartQuiz();
+                controlsEl.appendChild(restart);
+            }
+        }
+
+        function handleAnswer(button, selected) {
+            // prevent double-click / multiple answers for the same question
+            const allButtons = optionsEl.querySelectorAll('button');
+            allButtons.forEach(b => {
+                b.disabled = true;
+                b.classList.add('disabled');
+            });
+
+            const correct = quizData[currentQuestion].answer;
+            if (selected === correct) {
+                score++;
+                feedbackEl.innerText = 'Correct! ✅';
+            } else {
+                feedbackEl.innerText = `Wrong — correct answer: ${correct}`;
+            }
+
+            updateScoreDisplay();
+
+            // small delay before moving to next question so user sees feedback
+            setTimeout(() => {
+                currentQuestion++;
+                loadQuestion();
+            }, 800);
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            loadQuestion();
+        }
+
+        // Initialize
+        loadQuestion();
+    </script>
+</body>
+</html>
